@@ -1,0 +1,751 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mathematical Calculator</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+        }
+
+        .header p {
+            font-size: 1.2em;
+            opacity: 0.9;
+        }
+
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            padding: 30px;
+        }
+
+        .calculator-section {
+            background: #f8f9fa;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .section-title {
+            font-size: 1.5em;
+            color: #333;
+            margin-bottom: 20px;
+            text-align: center;
+            border-bottom: 3px solid #4facfe;
+            padding-bottom: 10px;
+        }
+
+        .operation-group {
+            margin-bottom: 25px;
+        }
+
+        .operation-group h3 {
+            color: #555;
+            margin-bottom: 15px;
+            font-size: 1.1em;
+        }
+
+        .operation-buttons {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        .btn:active {
+            transform: translateY(0);
+        }
+
+        .input-group {
+            margin-bottom: 15px;
+        }
+
+        .input-group label {
+            display: block;
+            margin-bottom: 5px;
+            color: #555;
+            font-weight: 600;
+        }
+
+        .input-group input, .input-group select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e1e5e9;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: border-color 0.3s ease;
+        }
+
+        .input-group input:focus, .input-group select:focus {
+            outline: none;
+            border-color: #4facfe;
+            box-shadow: 0 0 0 3px rgba(79, 172, 254, 0.1);
+        }
+
+        .result-section {
+            background: #f8f9fa;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .result-display {
+            background: #fff;
+            border: 2px solid #e1e5e9;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 20px;
+            min-height: 100px;
+            font-size: 1.2em;
+            font-weight: 600;
+            color: #333;
+            text-align: center;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .history-section {
+            background: #fff;
+            border-radius: 10px;
+            padding: 20px;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+
+        .history-item {
+            padding: 8px 0;
+            border-bottom: 1px solid #eee;
+            font-family: 'Courier New', monospace;
+            font-size: 14px;
+        }
+
+        .history-item:last-child {
+            border-bottom: none;
+        }
+
+        .clear-btn {
+            background: linear-gradient(135deg, #ff6b6b 0%, #ee5a24 100%);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            margin-top: 15px;
+            width: 100%;
+        }
+
+        .clear-btn:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.2);
+        }
+
+        .error {
+            color: #e74c3c;
+            background: #fdf2f2;
+            border: 1px solid #fecaca;
+            border-radius: 8px;
+            padding: 10px;
+            margin: 10px 0;
+        }
+
+        .success {
+            color: #27ae60;
+            background: #f0fdf4;
+            border: 1px solid #bbf7d0;
+            border-radius: 8px;
+            padding: 10px;
+            margin: 10px 0;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        .input-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+
+        @media (max-width: 768px) {
+            .main-content {
+                grid-template-columns: 1fr;
+                gap: 20px;
+            }
+            
+            .operation-buttons {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            
+            .input-row {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🧮 Mathematical Calculator</h1>
+            <p>Advanced calculator with trigonometric, logarithmic, and exponential functions</p>
+        </div>
+
+        <div class="main-content">
+            <div class="calculator-section">
+                <h2 class="section-title">Calculator Operations</h2>
+                
+                <!-- Basic Arithmetic -->
+                <div class="operation-group">
+                    <h3>Basic Arithmetic</h3>
+                    <div class="operation-buttons">
+                        <button class="btn" onclick="showInputs('add')">Addition</button>
+                        <button class="btn" onclick="showInputs('subtract')">Subtraction</button>
+                        <button class="btn" onclick="showInputs('multiply')">Multiplication</button>
+                        <button class="btn" onclick="showInputs('divide')">Division</button>
+                    </div>
+                </div>
+
+                <!-- Power & Root Operations -->
+                <div class="operation-group">
+                    <h3>Power & Root Operations</h3>
+                    <div class="operation-buttons">
+                        <button class="btn" onclick="showInputs('power')">Power (x^y)</button>
+                        <button class="btn" onclick="showInputs('sqrt')">Square Root</button>
+                        <button class="btn" onclick="showInputs('nth_root')">Nth Root</button>
+                    </div>
+                </div>
+
+                <!-- Trigonometric Functions -->
+                <div class="operation-group">
+                    <h3>Trigonometric Functions</h3>
+                    <div class="operation-buttons">
+                        <button class="btn" onclick="showInputs('sin')">Sine</button>
+                        <button class="btn" onclick="showInputs('cos')">Cosine</button>
+                        <button class="btn" onclick="showInputs('tan')">Tangent</button>
+                        <button class="btn" onclick="showInputs('asin')">Arcsin</button>
+                        <button class="btn" onclick="showInputs('acos')">Arccos</button>
+                        <button class="btn" onclick="showInputs('atan')">Arctan</button>
+                    </div>
+                </div>
+
+                <!-- Logarithmic Functions -->
+                <div class="operation-group">
+                    <h3>Logarithmic & Exponential</h3>
+                    <div class="operation-buttons">
+                        <button class="btn" onclick="showInputs('log')">Log (base 10)</button>
+                        <button class="btn" onclick="showInputs('ln')">Natural Log</button>
+                        <button class="btn" onclick="showInputs('exp')">Exponential</button>
+                    </div>
+                </div>
+
+                <!-- Additional Functions -->
+                <div class="operation-group">
+                    <h3>Additional Functions</h3>
+                    <div class="operation-buttons">
+                        <button class="btn" onclick="showInputs('factorial')">Factorial</button>
+                        <button class="btn" onclick="showInputs('abs')">Absolute</button>
+                        <button class="btn" onclick="showInputs('ceil')">Ceiling</button>
+                        <button class="btn" onclick="showInputs('floor')">Floor</button>
+                        <button class="btn" onclick="showInputs('round')">Round</button>
+                    </div>
+                </div>
+
+                <!-- Input Forms -->
+                <div id="inputForms">
+                    <!-- Basic arithmetic inputs -->
+                    <div id="add" class="input-form hidden">
+                        <div class="input-row">
+                            <div class="input-group">
+                                <label>First Number:</label>
+                                <input type="number" id="add_a" step="any">
+                            </div>
+                            <div class="input-group">
+                                <label>Second Number:</label>
+                                <input type="number" id="add_b" step="any">
+                            </div>
+                        </div>
+                        <button class="btn" onclick="calculate('add')">Calculate</button>
+                    </div>
+
+                    <div id="subtract" class="input-form hidden">
+                        <div class="input-row">
+                            <div class="input-group">
+                                <label>First Number:</label>
+                                <input type="number" id="subtract_a" step="any">
+                            </div>
+                            <div class="input-group">
+                                <label>Second Number:</label>
+                                <input type="number" id="subtract_b" step="any">
+                            </div>
+                        </div>
+                        <button class="btn" onclick="calculate('subtract')">Calculate</button>
+                    </div>
+
+                    <div id="multiply" class="input-form hidden">
+                        <div class="input-row">
+                            <div class="input-group">
+                                <label>First Number:</label>
+                                <input type="number" id="multiply_a" step="any">
+                            </div>
+                            <div class="input-group">
+                                <label>Second Number:</label>
+                                <input type="number" id="multiply_b" step="any">
+                            </div>
+                        </div>
+                        <button class="btn" onclick="calculate('multiply')">Calculate</button>
+                    </div>
+
+                    <div id="divide" class="input-form hidden">
+                        <div class="input-row">
+                            <div class="input-group">
+                                <label>First Number:</label>
+                                <input type="number" id="divide_a" step="any">
+                            </div>
+                            <div class="input-group">
+                                <label>Second Number:</label>
+                                <input type="number" id="divide_b" step="any">
+                            </div>
+                        </div>
+                        <button class="btn" onclick="calculate('divide')">Calculate</button>
+                    </div>
+
+                    <!-- Power operations -->
+                    <div id="power" class="input-form hidden">
+                        <div class="input-row">
+                            <div class="input-group">
+                                <label>Base:</label>
+                                <input type="number" id="power_base" step="any">
+                            </div>
+                            <div class="input-group">
+                                <label>Exponent:</label>
+                                <input type="number" id="power_exponent" step="any">
+                            </div>
+                        </div>
+                        <button class="btn" onclick="calculate('power')">Calculate</button>
+                    </div>
+
+                    <div id="sqrt" class="input-form hidden">
+                        <div class="input-group">
+                            <label>Number:</label>
+                            <input type="number" id="sqrt_number" step="any">
+                        </div>
+                        <button class="btn" onclick="calculate('sqrt')">Calculate</button>
+                    </div>
+
+                    <div id="nth_root" class="input-form hidden">
+                        <div class="input-row">
+                            <div class="input-group">
+                                <label>Number:</label>
+                                <input type="number" id="nth_root_number" step="any">
+                            </div>
+                            <div class="input-group">
+                                <label>Root (n):</label>
+                                <input type="number" id="nth_root_n" step="any">
+                            </div>
+                        </div>
+                        <button class="btn" onclick="calculate('nth_root')">Calculate</button>
+                    </div>
+
+                    <!-- Trigonometric functions -->
+                    <div id="sin" class="input-form hidden">
+                        <div class="input-row">
+                            <div class="input-group">
+                                <label>Angle:</label>
+                                <input type="number" id="sin_angle" step="any">
+                            </div>
+                            <div class="input-group">
+                                <label>Unit:</label>
+                                <select id="sin_unit">
+                                    <option value="radians">Radians</option>
+                                    <option value="degrees">Degrees</option>
+                                </select>
+                            </div>
+                        </div>
+                        <button class="btn" onclick="calculate('sin')">Calculate</button>
+                    </div>
+
+                    <div id="cos" class="input-form hidden">
+                        <div class="input-row">
+                            <div class="input-group">
+                                <label>Angle:</label>
+                                <input type="number" id="cos_angle" step="any">
+                            </div>
+                            <div class="input-group">
+                                <label>Unit:</label>
+                                <select id="cos_unit">
+                                    <option value="radians">Radians</option>
+                                    <option value="degrees">Degrees</option>
+                                </select>
+                            </div>
+                        </div>
+                        <button class="btn" onclick="calculate('cos')">Calculate</button>
+                    </div>
+
+                    <div id="tan" class="input-form hidden">
+                        <div class="input-row">
+                            <div class="input-group">
+                                <label>Angle:</label>
+                                <input type="number" id="tan_angle" step="any">
+                            </div>
+                            <div class="input-group">
+                                <label>Unit:</label>
+                                <select id="tan_unit">
+                                    <option value="radians">Radians</option>
+                                    <option value="degrees">Degrees</option>
+                                </select>
+                            </div>
+                        </div>
+                        <button class="btn" onclick="calculate('tan')">Calculate</button>
+                    </div>
+
+                    <div id="asin" class="input-form hidden">
+                        <div class="input-group">
+                            <label>Value (-1 to 1):</label>
+                            <input type="number" id="asin_value" step="any" min="-1" max="1">
+                        </div>
+                        <button class="btn" onclick="calculate('asin')">Calculate</button>
+                    </div>
+
+                    <div id="acos" class="input-form hidden">
+                        <div class="input-group">
+                            <label>Value (-1 to 1):</label>
+                            <input type="number" id="acos_value" step="any" min="-1" max="1">
+                        </div>
+                        <button class="btn" onclick="calculate('acos')">Calculate</button>
+                    </div>
+
+                    <div id="atan" class="input-form hidden">
+                        <div class="input-group">
+                            <label>Value:</label>
+                            <input type="number" id="atan_value" step="any">
+                        </div>
+                        <button class="btn" onclick="calculate('atan')">Calculate</button>
+                    </div>
+
+                    <!-- Logarithmic functions -->
+                    <div id="log" class="input-form hidden">
+                        <div class="input-row">
+                            <div class="input-group">
+                                <label>Number:</label>
+                                <input type="number" id="log_number" step="any" min="0.0001">
+                            </div>
+                            <div class="input-group">
+                                <label>Base (optional, default 10):</label>
+                                <input type="number" id="log_base" step="any" min="0.0001" value="10">
+                            </div>
+                        </div>
+                        <button class="btn" onclick="calculate('log')">Calculate</button>
+                    </div>
+
+                    <div id="ln" class="input-form hidden">
+                        <div class="input-group">
+                            <label>Number:</label>
+                            <input type="number" id="ln_number" step="any" min="0.0001">
+                        </div>
+                        <button class="btn" onclick="calculate('ln')">Calculate</button>
+                    </div>
+
+                    <div id="exp" class="input-form hidden">
+                        <div class="input-group">
+                            <label>Exponent:</label>
+                            <input type="number" id="exp_exponent" step="any">
+                        </div>
+                        <button class="btn" onclick="calculate('exp')">Calculate</button>
+                    </div>
+
+                    <!-- Additional functions -->
+                    <div id="factorial" class="input-form hidden">
+                        <div class="input-group">
+                            <label>Number (integer):</label>
+                            <input type="number" id="factorial_number" step="1" min="0">
+                        </div>
+                        <button class="btn" onclick="calculate('factorial')">Calculate</button>
+                    </div>
+
+                    <div id="abs" class="input-form hidden">
+                        <div class="input-group">
+                            <label>Number:</label>
+                            <input type="number" id="abs_number" step="any">
+                        </div>
+                        <button class="btn" onclick="calculate('abs')">Calculate</button>
+                    </div>
+
+                    <div id="ceil" class="input-form hidden">
+                        <div class="input-group">
+                            <label>Number:</label>
+                            <input type="number" id="ceil_number" step="any">
+                        </div>
+                        <button class="btn" onclick="calculate('ceil')">Calculate</button>
+                    </div>
+
+                    <div id="floor" class="input-form hidden">
+                        <div class="input-group">
+                            <label>Number:</label>
+                            <input type="number" id="floor_number" step="any">
+                        </div>
+                        <button class="btn" onclick="calculate('floor')">Calculate</button>
+                    </div>
+
+                    <div id="round" class="input-form hidden">
+                        <div class="input-row">
+                            <div class="input-group">
+                                <label>Number:</label>
+                                <input type="number" id="round_number" step="any">
+                            </div>
+                            <div class="input-group">
+                                <label>Decimal Places:</label>
+                                <input type="number" id="round_decimals" step="1" min="0" value="0">
+                            </div>
+                        </div>
+                        <button class="btn" onclick="calculate('round')">Calculate</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="result-section">
+                <h2 class="section-title">Results & History</h2>
+                
+                <div class="result-display" id="resultDisplay">
+                    <div>Select an operation to see results here</div>
+                </div>
+
+                <div class="history-section">
+                    <h3>Calculation History</h3>
+                    <div id="historyList">
+                        <div class="history-item">No calculations yet</div>
+                    </div>
+                    <button class="clear-btn" onclick="clearHistory()">Clear History</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentOperation = null;
+
+        function showInputs(operation) {
+            // Hide all input forms
+            const forms = document.querySelectorAll('.input-form');
+            forms.forEach(form => form.classList.add('hidden'));
+            
+            // Show the selected form
+            const form = document.getElementById(operation);
+            if (form) {
+                form.classList.remove('hidden');
+                currentOperation = operation;
+            }
+        }
+
+        function calculate(operation) {
+            const inputs = {};
+            
+            // Get inputs based on operation
+            switch(operation) {
+                case 'add':
+                    inputs.a = parseFloat(document.getElementById('add_a').value);
+                    inputs.b = parseFloat(document.getElementById('add_b').value);
+                    break;
+                case 'subtract':
+                    inputs.a = parseFloat(document.getElementById('subtract_a').value);
+                    inputs.b = parseFloat(document.getElementById('subtract_b').value);
+                    break;
+                case 'multiply':
+                    inputs.a = parseFloat(document.getElementById('multiply_a').value);
+                    inputs.b = parseFloat(document.getElementById('multiply_b').value);
+                    break;
+                case 'divide':
+                    inputs.a = parseFloat(document.getElementById('divide_a').value);
+                    inputs.b = parseFloat(document.getElementById('divide_b').value);
+                    break;
+                case 'power':
+                    inputs.base = parseFloat(document.getElementById('power_base').value);
+                    inputs.exponent = parseFloat(document.getElementById('power_exponent').value);
+                    break;
+                case 'sqrt':
+                    inputs.number = parseFloat(document.getElementById('sqrt_number').value);
+                    break;
+                case 'nth_root':
+                    inputs.number = parseFloat(document.getElementById('nth_root_number').value);
+                    inputs.n = parseFloat(document.getElementById('nth_root_n').value);
+                    break;
+                case 'sin':
+                    inputs.angle = parseFloat(document.getElementById('sin_angle').value);
+                    inputs.unit = document.getElementById('sin_unit').value;
+                    break;
+                case 'cos':
+                    inputs.angle = parseFloat(document.getElementById('cos_angle').value);
+                    inputs.unit = document.getElementById('cos_unit').value;
+                    break;
+                case 'tan':
+                    inputs.angle = parseFloat(document.getElementById('tan_angle').value);
+                    inputs.unit = document.getElementById('tan_unit').value;
+                    break;
+                case 'asin':
+                    inputs.value = parseFloat(document.getElementById('asin_value').value);
+                    break;
+                case 'acos':
+                    inputs.value = parseFloat(document.getElementById('acos_value').value);
+                    break;
+                case 'atan':
+                    inputs.value = parseFloat(document.getElementById('atan_value').value);
+                    break;
+                case 'log':
+                    inputs.number = parseFloat(document.getElementById('log_number').value);
+                    inputs.base = parseFloat(document.getElementById('log_base').value);
+                    break;
+                case 'ln':
+                    inputs.number = parseFloat(document.getElementById('ln_number').value);
+                    break;
+                case 'exp':
+                    inputs.exponent = parseFloat(document.getElementById('exp_exponent').value);
+                    break;
+                case 'factorial':
+                    inputs.number = parseInt(document.getElementById('factorial_number').value);
+                    break;
+                case 'abs':
+                    inputs.number = parseFloat(document.getElementById('abs_number').value);
+                    break;
+                case 'ceil':
+                    inputs.number = parseFloat(document.getElementById('ceil_number').value);
+                    break;
+                case 'floor':
+                    inputs.number = parseFloat(document.getElementById('floor_number').value);
+                    break;
+                case 'round':
+                    inputs.number = parseFloat(document.getElementById('round_number').value);
+                    inputs.decimals = parseInt(document.getElementById('round_decimals').value);
+                    break;
+            }
+
+            // Send request to Flask backend
+            fetch('/calculate', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({
+                    operation: operation,
+                    inputs: inputs
+                })
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    displayResult(data.result);
+                    loadHistory();
+                } else {
+                    displayError(data.error);
+                }
+            })
+            .catch(error => {
+                displayError('Network error: ' + error.message);
+            });
+        }
+
+        function displayResult(result) {
+            const resultDisplay = document.getElementById('resultDisplay');
+            resultDisplay.innerHTML = `<div class="success">Result: ${result}</div>`;
+        }
+
+        function displayError(error) {
+            const resultDisplay = document.getElementById('resultDisplay');
+            resultDisplay.innerHTML = `<div class="error">Error: ${error}</div>`;
+        }
+
+        function loadHistory() {
+            fetch('/history')
+            .then(response => response.json())
+            .then(data => {
+                const historyList = document.getElementById('historyList');
+                if (data.history.length === 0) {
+                    historyList.innerHTML = '<div class="history-item">No calculations yet</div>';
+                } else {
+                    historyList.innerHTML = data.history.map(item => 
+                        `<div class="history-item">${item}</div>`
+                    ).join('');
+                }
+            })
+            .catch(error => {
+                console.error('Error loading history:', error);
+            });
+        }
+
+        function clearHistory() {
+            fetch('/clear_history', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                }
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    loadHistory();
+                }
+            })
+            .catch(error => {
+                console.error('Error clearing history:', error);
+            });
+        }
+
+        // Load history on page load
+        document.addEventListener('DOMContentLoaded', function() {
+            loadHistory();
+        });
+    </script>
+</body>
+</html>
